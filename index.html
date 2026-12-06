@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulasi Pertumbuhan Logistik — RK4</title>
+<style>
+:root{--bg:#fafaf7;--card:#fff;--ink:#1c1c1a;--mute:#6b6b66;--line:#e4e3dc;--a1:#c2410c;--a2:#2563eb}
+@media(prefers-color-scheme:dark){:root{--bg:#161614;--card:#1f1f1c;--ink:#ecebe5;--mute:#9a9992;--line:#34332e;--a1:#fb923c;--a2:#60a5fa}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px}h1{font-size:22px;margin:0 0 4px}p.sub{margin:0 0 18px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:260px 1fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+label{display:block;font-size:13px;color:var(--mute);margin-top:12px}label:first-child{margin-top:0}
+label b{color:var(--ink);float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%}input[type=number]{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{margin-top:10px;width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
+button.p{background:var(--a1);border-color:var(--a1);color:#fff}
+canvas{width:100%;height:340px;display:block}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.stats{display:flex;gap:24px;margin-top:10px;font-variant-numeric:tabular-nums}.stats div span{display:block;font-size:12px;color:var(--mute)}.stats div b{font-size:20px}
+#interp{margin-top:12px;font-size:14px}#err{color:#dc2626;font-size:13px;margin-top:6px}
+code{background:var(--bg);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>Pertumbuhan Logistik dengan RK4</h1>
+<p class="sub"><code>dP/dt = r·P·(1 − P/K)</code> — solver Runge-Kutta orde 4 manual (tanpa library). Data bawaan: populasi Amerika Serikat 1790–1990 (sensus, juta jiwa).</p>
+<div class="grid">
+  <div class="card">
+    <label>r (laju) <b id="rv"></b></label><input id="r" type="range">
+    <label>K (daya dukung) <b id="Kv"></b></label><input id="K" type="range">
+    <label>Step size h</label><input id="h" type="number" min="0.001" step="0.1" value="1">
+    <label><input id="euler" type="checkbox"> Tampilkan Euler (pembanding)</label>
+    <button class="p" id="tune">Auto-tune (grid search, min RMSE)</button>
+    <label>Data sendiri (CSV: waktu,nilai)</label><input id="file" type="file" accept=".csv,.txt">
+    <button id="reset">Kembali ke data bawaan</button>
+    <div id="err"></div>
+  </div>
+  <div class="card">
+    <canvas id="chart"></canvas>
+    <div class="leg"><span><i style="background:var(--ink)"></i>Data asli</span><span><i style="background:var(--a1)"></i>RK4</span><span><i style="background:var(--a2)"></i>Euler</span></div>
+    <div class="stats"><div><span>RMSE RK4</span><b id="rmse"></b></div><div><span>RMSE Euler</span><b id="rmseE"></b></div></div>
+    <div id="interp"></div>
+  </div>
+</div>
+</main>
+<script src="app.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
